@@ -13,7 +13,9 @@ st.write(
     "aur andar se **Puter.js** (frontend JavaScript) se Nano Banana models call karti hai.\n\n"
     "- Koi username/password nahi\n"
     "- Koi backend API key nahi\n"
-    "- Bulk mode: multiple prompts × multiple images per prompt"
+    "- Bulk mode: multiple prompts × multiple images per prompt\n"
+    "- Har image ke baad Puter session clear (sign out)\n"
+    "- Har image ke neeche Download link"
 )
 
 html_code = '''
@@ -48,7 +50,7 @@ html_code = '''
     .images img {
       max-width: 100%;
       display: block;
-      margin: 8px 0 16px 0;
+      margin: 8px 0 6px 0;
       border-radius: 6px;
     }
     .prompt-block {
@@ -67,6 +69,16 @@ html_code = '''
       color: #555;
       font-size: 14px;
     }
+    .download-link {
+      display: inline-block;
+      font-size: 13px;
+      margin-bottom: 12px;
+      color: #0b7285;
+      text-decoration: none;
+    }
+    .download-link:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
@@ -77,7 +89,8 @@ html_code = '''
       - Har line par ek prompt likho<br/>
       - Neeche images per prompt set karo<br/>
       - Model select karo (Gemini 3 Pro ya 2.5 Flash)<br/>
-      - <em>Generate</em> dabao → sab images browser me hi banengi
+      - <em>Generate</em> dabao → sab images browser me hi banengi<br/>
+      - Har image ke baad session clear ho jayega (Puter sign out)
     </p>
 
     <label for="prompts"><strong>Prompts (har line ek):</strong></label><br/>
@@ -155,11 +168,30 @@ A medieval castle in the clouds"></textarea>
             indexLabel.textContent = "Variant #" + (i + 1);
             block.appendChild(indexLabel);
 
+            // Image generate karo (Nano Banana, Gemini model)
             const img = await puter.ai.txt2img(prompt, { model: model });
             img.style.maxWidth = "100%";
             img.style.borderRadius = "6px";
-
             block.appendChild(img);
+
+            // Download link Streamlit page par hi
+            const dl = document.createElement("a");
+            dl.href = img.src;
+            dl.download = "nano_banana_" + Date.now() + ".png";
+            dl.textContent = "Download image";
+            dl.className = "download-link";
+            dl.target = "_blank";  // optional
+            block.appendChild(dl);
+
+            // Har image ke baad Puter session clear karo
+            try {
+              // Official API: puter.auth.signOut() :contentReference[oaicite:1]{index=1}
+              if (puter && puter.auth && typeof puter.auth.signOut === "function") {
+                puter.auth.signOut();
+              }
+            } catch (e) {
+              console.warn("Error while signing out:", e);
+            }
           }
 
           imagesEl.appendChild(block);
